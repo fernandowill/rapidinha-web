@@ -4,9 +4,12 @@
             action: '/videos',
             method: 'POST',
             enctype: 'multipart/form-data',
+            autocomplete: 'off',
             'x-data': '{ submitting: false }',
             'x-on:submit': 'submitting = true',
         })
+            <input type="hidden" name="upload_token" value="{{ uploadToken }}">
+
             @field.root({ name: 'title' })
             @!field.label({ text: 'Título' })
             @!input.control({})
@@ -41,4 +44,9 @@
             })
             @end
         @end
+    <script>
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) location.reload()
+      })
+    </script>
     @end

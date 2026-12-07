@@ -4,21 +4,68 @@ import Video from '#models/video';
 import app from '@adonisjs/core/services/app';
 import string from '@adonisjs/core/helpers/string'
 import { unlink } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+
+const inFlight = new Map<string, Promise<string>>()
+
+async function salvarVideo({ request, auth }: HttpContext) {
+    const { title,description, video, thumbnail } = await request.validateUsing(createVideoValidator)
+    const publicId = string.random(11)
+    const videoName = publicId+ '.' + video.extname
+    await video.move(app.publicPath('uploads/videos'), {name: videoName})
+    const thumbnailName = publicId+ '.' +thumbnail.extname
+    await thumbnail.move(app.publicPath('uploads/thumbnails'), {name: thumbnailName})
+    await Video.create({title, publicId ,description,userId: auth.user!.id,videoPath: '/uploads/videos/' + videoName, thumbnailPath: '/uploads/thumbnails/' + thumbnailName})
+    return publicId
+}
 
 export default class VideosController {
-    async create({view }: HttpContext){
-        return view.render('pages/videos/create');
+    async create({view, session }: HttpContext){
+        const uploadToken = randomUUID()
+        const pendentes: string[] = session.get('uploadTokens', [])
+        pendentes.push(uploadToken)
+        session.put('uploadTokens', pendentes.slice(-5))
+        return view.render('pages/videos/create', { uploadToken });
     }
-    async store({ request, response, auth }: HttpContext) {
-        const { title,description, video, thumbnail } = await request.validateUsing(createVideoValidator)
-        const publicId = string.random(11)
-        const videoName = publicId+ '.' + video.extname
-        await video.move(app.publicPath('uploads/videos'), {name: videoName})
-        const thumbnailName = publicId+ '.' +thumbnail.extname
-        await thumbnail.move(app.publicPath('uploads/thumbnails'), {name: thumbnailName})
-        await Video.create({title, publicId ,description,userId: auth.user!.id,videoPath: '/uploads/videos/' + videoName, thumbnailPath: '/uploads/thumbnails/' + thumbnailName})
+    async store(ctx: HttpContext) {
+        const { request, response, session } = ctx
+        const token = request.input('upload_token')
 
-        return response.redirect().toRoute('video_show', { publicId})
+        if (token && inFlight.has(token)) {
+            try {
+                const publicId = await inFlight.get(token)!
+                session.flash('error', 'Esse vídeo já foi enviado.')
+                return response.redirect().toRoute('video_show', { publicId })
+            } catch {
+                return response.redirect().toRoute('videos_create')
+            }
+        }
+
+        const usados: Record<string, string> = session.get('usedUploadTokens', {})
+        if (token && usados[token]) {
+            session.flash('error', 'Esse vídeo já foi enviado.')
+            return response.redirect().toRoute('video_show', { publicId: usados[token] })
+        }
+
+        const pendentes: string[] = session.get('uploadTokens', [])
+        if (!token || !pendentes.includes(token)) {
+            session.flash('error', 'Esse formulário expirou. Tente de novo.')
+            return response.redirect().toRoute('videos_create')
+        }
+
+        const envio = salvarVideo(ctx)
+        inFlight.set(token, envio)
+        try {
+            const publicId = await envio
+            session.put('uploadTokens', pendentes.filter((t) => t !== token))
+            usados[token] = publicId
+            session.put('usedUploadTokens', Object.fromEntries(Object.entries(usados).slice(-20)))
+            setTimeout(() => inFlight.delete(token), 60_000)
+            return response.redirect().toRoute('video_show', { publicId})
+        } catch (error) {
+            inFlight.delete(token)
+            throw error
+        }
     }
     async show({params, view}: HttpContext){
         const video = await Video.query().where('public_id', params.publicId).preload('author').firstOrFail();
