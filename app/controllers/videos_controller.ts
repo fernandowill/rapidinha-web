@@ -79,7 +79,10 @@ export default class VideosController {
         if (q){
             query.whereLike('title', '%' + q + '%')
         }
-        const videos = await query
+        const page = request.input('page', 1)
+        const videos = await query.paginate(page, 12)
+        videos.baseUrl('/')
+        videos.queryString({ q })
         return view.render('pages/videos/index', {videos, q})
     }
     async destroy({params ,auth, response, session}: HttpContext){
