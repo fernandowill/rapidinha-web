@@ -1,0 +1,113 @@
+@let(base = route('channel', { username: channel.username }))
+@layouts.app({ title: channel.fullName ?? channel.username })
+  @page()
+    <header class="channel-head">
+      @!avatar({ src: channel.avatarPath ?? '/images/avatar-padrao.png', alt: channel.username, class: 'channel-head__avatar' })
+      <div class="channel-head__body">
+        <h1 class="channel-head__name">{{ channel.fullName ?? channel.username }}</h1>
+        <p class="channel-head__meta">
+          <strong>{{ '@' + channel.username }}</strong>
+          <span>{{ channel.$extras.subscribers_count }} {{ channel.$extras.subscribers_count == 1 ? 'inscrito' : 'inscritos' }}</span>
+          <span>{{ videos.length }} {{ videos.length === 1 ? 'vídeo' : 'vídeos' }}</span>
+        </p>
+        <div class="channel-head__actions">
+          @if(auth?.user?.id === channel.id)
+            @link({ route: 'profile_edit', class: 'btn btn--secondary btn--sm' })
+              Personalizar canal
+            @end
+            @link({ route: 'videos_create', class: 'btn btn--secondary btn--sm' })
+              Enviar vídeo
+            @end
+          @else
+            @!subscribeButton({ channel, inscrito })
+          @end
+        </div>
+      </div>
+    </header>
+
+    <nav class="channel-tabs" aria-label="Seções do canal">
+      <a href="{{ base }}" aria-current="{{ aba === 'inicio' ? 'page' : 'false' }}">Início</a>
+      <a href="{{ base }}?aba=videos" aria-current="{{ aba === 'videos' ? 'page' : 'false' }}">Vídeos</a>
+      <a href="{{ base }}?aba=sobre" aria-current="{{ aba === 'sobre' ? 'page' : 'false' }}">Sobre</a>
+    </nav>
+
+    @if(aba === 'sobre')
+      <div class="about">
+        <h2 class="about__title">Sobre</h2>
+        <ul class="about__list">
+          <li>
+            @svg('lucide:at-sign', { width: 18, height: 18 })
+            {{ '@' + channel.username }}
+          </li>
+          <li>
+            @svg('lucide:calendar', { width: 18, height: 18 })
+            Entrou em {{ channel.createdAt.setLocale('pt-BR').toFormat("dd 'de' LLLL 'de' yyyy") }}
+          </li>
+          <li>
+            @svg('lucide:users', { width: 18, height: 18 })
+            {{ channel.$extras.subscribers_count }} {{ channel.$extras.subscribers_count == 1 ? 'inscrito' : 'inscritos' }}
+          </li>
+          <li>
+            @svg('lucide:clapperboard', { width: 18, height: 18 })
+            {{ videos.length }} {{ videos.length === 1 ? 'vídeo publicado' : 'vídeos publicados' }}
+          </li>
+          <li>
+            @svg('lucide:trending-up', { width: 18, height: 18 })
+            {{ totalViews }} {{ totalViews === 1 ? 'visualização' : 'visualizações' }} no total
+          </li>
+        </ul>
+      </div>
+    @elseif(!videos.length)
+      <div class="empty-state">
+        @svg('lucide:clapperboard', { width: 28, height: 28 })
+        <strong>Nenhum vídeo ainda</strong>
+        <p>{{ '@' + channel.username }} ainda não publicou nada.</p>
+      </div>
+    @elseif(aba === 'videos')
+      <div class="chips">
+        <a href="{{ base }}?aba=videos" class="chip" aria-current="{{ ordem === 'recentes' ? 'true' : 'false' }}">Mais recentes</a>
+        <a href="{{ base }}?aba=videos&ordem=populares" class="chip" aria-current="{{ ordem === 'populares' ? 'true' : 'false' }}">Populares</a>
+        <a href="{{ base }}?aba=videos&ordem=antigos" class="chip" aria-current="{{ ordem === 'antigos' ? 'true' : 'false' }}">Mais antigos</a>
+      </div>
+      <div class="video-grid">
+        @each(video in videos)
+          @!videoCard({ video })
+        @end
+      </div>
+    @else
+      <section class="featured">
+        <a href="{{ route('video_show', { publicId: destaque.publicId }) }}" class="featured__thumb">
+          <img src="{{ destaque.thumbnailPath }}" alt="" />
+        </a>
+        <div class="featured__body">
+          <span class="featured__label">Mais assistido</span>
+          <h2 class="featured__title">
+            <a href="{{ route('video_show', { publicId: destaque.publicId }) }}">{{ destaque.title }}</a>
+          </h2>
+          <p class="featured__meta">{{ destaque.views }} {{ destaque.views === 1 ? 'visualização' : 'visualizações' }} · {{ destaque.createdAt.toFormat('dd/MM/yyyy') }}</p>
+          @if(destaque.description)
+            <p class="featured__description">{{ destaque.description }}</p>
+          @end
+          <a href="{{ route('video_show', { publicId: destaque.publicId }) }}" class="btn btn--primary btn--sm">
+            @svg('lucide:play', { width: 15, height: 15, fill: 'currentColor' })
+            Assistir
+          </a>
+        </div>
+      </section>
+
+      <div class="shelf">
+        <div class="shelf__head">
+          <h2>Envios recentes</h2>
+          @if(videos.length > ultimos.length)
+            <a href="{{ base }}?aba=videos" class="shelf__more">Ver todos</a>
+          @end
+        </div>
+        <div class="video-grid">
+          @each(video in ultimos)
+            @!videoCard({ video })
+          @end
+        </div>
+      </div>
+    @end
+  @end
+@end

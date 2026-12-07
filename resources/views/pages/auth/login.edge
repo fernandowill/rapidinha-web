@@ -1,5 +1,5 @@
 @layouts.auth({ title: 'Entrar' })
-  <h1 class="auth__title">Bem-vindo de volta</h1>
+  <h1 class="auth__title">Bom te ver de novo</h1>
   <p class="auth__sub">Entre para assistir e publicar vídeos.</p>
   @form({
     route: 'session.store',
@@ -30,7 +30,6 @@
       text: 'Entrar',
       type: 'submit',
       block: true,
-      style: 'margin-top: 4px;',
       'x-bind:disabled': 'submitting',
       'x-text': "submitting ? 'Entrando…' : 'Entrar'",
     })

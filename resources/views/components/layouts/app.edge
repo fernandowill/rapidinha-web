@@ -1,77 +1,80 @@
-{{--
-  Top-level app navigation. Add an entry here for every new area of your
-  app, and it shows up in the navigation bar with its active state handled.
---}}
-@let(nav = [{ label: 'Vídeos', route: 'home', icon: 'lucide:house' }])
+@let(nav = [{ label: 'Início', route: 'home', icon: 'lucide:house' }])
 @if(auth?.user)
-  @assign(nav = [...nav, { label: 'Perfil', route: 'profile', icon: 'lucide:user' }])
-@end
-@if(auth?.user)
+  @assign(nav = [...nav, { label: 'Inscrições', route: 'subscriptions', icon: 'lucide:tv-minimal-play' }])
   @assign(nav = [...nav, { label: 'Enviar vídeo', route: 'videos_create', icon: 'lucide:upload' }])
+  @assign(nav = [...nav, { label: 'Meu perfil', route: 'profile', icon: 'lucide:user' }])
 @end
+@let(adminNav = [])
 @if(auth?.user?.isAdmin)
-  @assign(nav = [...nav, { label: 'Usuários', route: 'admin_users', icon: 'lucide:users' }])
-@end
-@if(auth?.user?.isAdmin)
-  @assign(nav = [...nav, { label: 'Gerenciar vídeos', route: 'admin_videos', icon: 'lucide:clapperboard' }])
+  @assign(adminNav = [
+    { label: 'Usuários', route: 'admin_users', icon: 'lucide:users' },
+    { label: 'Gerenciar vídeos', route: 'admin_videos', icon: 'lucide:clapperboard' },
+  ])
 @end
 @let(pageTitle = $props.get('title'))
 <!DOCTYPE html>
-<html
-  lang="pt-BR"
-  data-theme="{{
-    request.plainCookie('app_theme', {
-      defaultValue: 'light',
-      encoded: false,
-    })
-  }}"
->
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{ pageTitle ? `${pageTitle} - Rapidinha` : 'Rapidinha' }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @stack('dumper')
-  </head>
+<html lang="pt-BR">
+  @include('partials/head')
   <body>
-    <header class="header header--bar">
-      <div class="header__inner">
-        @!logo({ size: 28 })
-        <div class="header__right">
-          @if(auth?.user)
-            <span class="header__user">{{ '@' + auth.user.username }}</span>
-            @form({ route: 'session.destroy', method: 'POST' })
-              <button type="submit" class="btn btn--secondary btn--sm">
-                @svg('lucide:log-out', { width: 15, height: 15 })
-                Sair
-              </button>
-            @end
-          @else
-            @link({ route: 'session.create', class: 'btn btn--ghost btn--sm' })
-              Entrar
-            @end
-            @link({ route: 'new_account.create', class: 'btn btn--primary btn--sm' })
-              Criar conta
-            @end
-          @end
-        </div>
+    <header class="topbar">
+      <div class="topbar__brand">
+        <button type="button" class="iconbtn topbar__menu" aria-label="Abrir e fechar o menu" x-data x-on:click="$store.menu.toggle()">
+          @svg('lucide:menu', { width: 22, height: 22 })
+        </button>
+        @!logo()
       </div>
-    </header>
 
-    <nav class="subnav">
-      <div class="subnav__inner">
-        @each(item in nav)
-          @navLink({ route: item.route, class: 'subnav__item' })
-            @if(item.icon)
-              @svg(item.icon, { width: 14, height: 14 })
-            @end
-            {{ item.label }}
+      @form({ action: '/', method: 'GET', class: 'search topbar__search' })
+        @svg('lucide:search', { width: 18, height: 18 })
+        <input type="search" name="q" placeholder="Buscar vídeos" aria-label="Buscar vídeos" value="{{ request.url() === '/' ? request.input('q', '') : '' }}" />
+      @end
+
+      <div class="topbar__actions">
+        @if(auth?.user)
+          @link({ route: 'videos_create', class: 'btn btn--primary btn--sm' })
+            @svg('lucide:plus', { width: 18, height: 18, 'stroke-width': 2.5 })
+            <span class="topbar__upload-text">Enviar</span>
+          @end
+          @link({ route: 'profile', class: 'topbar__me', title: '@' + auth.user.username })
+            <img src="{{ auth.user.avatarPath ?? '/images/avatar-padrao.png' }}" alt="{{ auth.user.username }}" />
+          @end
+          @form({ route: 'session.destroy', method: 'POST' })
+            <button type="submit" class="iconbtn" title="Sair" aria-label="Sair">
+              @svg('lucide:log-out', { width: 18, height: 18 })
+            </button>
+          @end
+        @else
+          @link({ route: 'new_account.create', class: 'btn btn--ghost btn--sm topbar__signup' })
+            Criar conta
+          @end
+          @link({ route: 'session.create', class: 'btn btn--primary btn--sm' })
+            Entrar
           @end
         @end
       </div>
-    </nav>
+    </header>
 
-    <div class="app-main">{{{ await $slots.main() }}}</div>
+    <div class="shell">
+      <nav class="sidenav {{ auth?.user ? '' : 'sidenav--guest' }}">
+        @each(item in nav)
+          @navLink({ route: item.route, class: 'sidenav__item', exact: item.route === 'home' })
+            @svg(item.icon, { width: 20, height: 20 })
+            <span class="sidenav__text">{{ item.label }}</span>
+          @end
+        @end
+        @if(adminNav.length)
+          <span class="sidenav__label">Administração</span>
+          @each(item in adminNav)
+            @navLink({ route: item.route, class: 'sidenav__item' })
+              @svg(item.icon, { width: 20, height: 20 })
+              <span class="sidenav__text">{{ item.label }}</span>
+            @end
+          @end
+        @end
+      </nav>
+
+      <main class="shell__main">{{{ await $slots.main() }}}</main>
+    </div>
     @include('partials/flash_alerts')
   </body>
 </html>

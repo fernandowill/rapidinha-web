@@ -1,11 +1,11 @@
-@layouts.app({ title: 'Vídeos (BO)' })
-  @page({ title: 'Vídeos', description: 'Todos os vídeos publicados no Rapidinha.' })
+@layouts.app({ title: 'Gerenciar vídeos' })
+  @page({ title: 'Gerenciar vídeos', description: `${videos.length} vídeo(s) publicado(s) no Rapidinha.` })
     <div class="panel table-wrap">
       <table class="table">
         <thead>
           <tr>
             <th>ID</th>
-            <th>Título</th>
+            <th>Vídeo</th>
             <th>Autor</th>
             <th>Visualizações</th>
             <th>Enviado em</th>
@@ -17,14 +17,17 @@
             <tr>
               <td class="mono">{{ video.id }}</td>
               <td>
-                <a href="{{ route('video_show', { publicId: video.publicId }) }}">{{ video.title }}</a>
+                <a href="{{ route('video_show', { publicId: video.publicId }) }}" class="table__video">
+                  <img src="{{ video.thumbnailPath }}" alt="" loading="lazy" />
+                  {{ video.title }}
+                </a>
               </td>
-              <td>{{ '@' + video.author.username }}</td>
+              <td><a href="{{ route('channel', { username: video.author.username }) }}" class="il">{{ '@' + video.author.username }}</a></td>
               <td>{{ video.views }}</td>
               <td>{{ video.createdAt.toFormat('dd/MM/yyyy HH:mm') }}</td>
               <td>
                 @form({ route: 'admin_videos_destroy', routeParams: { publicId: video.publicId }, 'x-data': '{ submitting: false }', 'x-on:submit': "if (!confirm('Remover este vídeo?')) { $event.preventDefault() } else { submitting = true }" })
-                  <button type="submit" class="btn btn--secondary btn--sm" x-bind:disabled="submitting">Remover</button>
+                  <button type="submit" class="btn btn--danger btn--sm" x-bind:disabled="submitting">Remover</button>
                 @end
               </td>
             </tr>

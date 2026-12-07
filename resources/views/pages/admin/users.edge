@@ -1,15 +1,14 @@
-
 @layouts.app({ title: 'Usuários' })
-  @page({ title: 'Usuários', description: 'Todos os usuários cadastrados no Rapidinha.' })
+  @page({ title: 'Usuários', description: `${users.length} pessoa(s) cadastrada(s) no Rapidinha.` })
     <div class="panel table-wrap">
       <table class="table">
         <thead>
           <tr>
             <th>ID</th>
-            <th>Nome</th>
             <th>Usuário</th>
+            <th>Nome</th>
             <th>E-mail</th>
-            <th>Admin</th>
+            <th>Tipo</th>
             <th>Criado em</th>
           </tr>
         </thead>
@@ -17,14 +16,19 @@
           @each(user in users)
             <tr>
               <td class="mono">{{ user.id }}</td>
+              <td>
+                <a href="{{ route('channel', { username: user.username }) }}" class="table__user">
+                  <img src="{{ user.avatarPath ?? '/images/avatar-padrao.png' }}" alt="" />
+                  {{ '@' + user.username }}
+                </a>
+              </td>
               <td>{{ user.fullName ?? '—' }}</td>
-              <td>{{ '@' + user.username }}</td>
               <td>{{ user.email }}</td>
               <td>
                 @if(user.isAdmin)
-                  Sim
+                  <span class="badge badge--accent">Admin</span>
                 @else
-                  Não
+                  <span class="badge">Usuário</span>
                 @end
               </td>
               <td>{{ user.createdAt.toFormat('dd/MM/yyyy HH:mm') }}</td>

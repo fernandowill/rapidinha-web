@@ -67,11 +67,21 @@ export default class VideosController {
             throw error
         }
     }
-    async show({params, view}: HttpContext){
-        const video = await Video.query().where('public_id', params.publicId).preload('author').firstOrFail();
-        video.views++
-        await video.save()
-        return view.render('pages/videos/show', { video })
+    async show({params, view, session, auth}: HttpContext){
+        const video = await Video.query().where('public_id', params.publicId).preload('author', (author) => author.withCount('subscribers')).firstOrFail();
+        let inscrito = false
+        if (auth.user) {
+            inscrito = !!(await auth.user.related('subscriptions').query().where('users.id', video.userId).first())
+        }
+        const vistos: Record<string, number> = session.get('vistos', {})
+        const agora = Date.now()
+        if (!vistos[video.publicId] || agora - vistos[video.publicId] > 5 * 60 * 1000) {
+            video.views++
+            await video.save()
+            vistos[video.publicId] = agora
+            session.put('vistos', vistos)
+        }
+        return view.render('pages/videos/show', { video, inscrito })
     }
     async index({request, view}:HttpContext ){
         const q = request.input('q')

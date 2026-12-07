@@ -10,4 +10,5 @@ export const controllers = {
   Session: () => import('#controllers/session_controller'),
   Users: () => import('#controllers/users_controller'),
   Videos: () => import('#controllers/videos_controller'),
+  Channels: () => import('#controllers/channels_controller'),
 }

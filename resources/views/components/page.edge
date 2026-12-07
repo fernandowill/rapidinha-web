@@ -7,7 +7,7 @@
 @let(pageTitle = $props.get('title'))
 @let(pageDescription = $props.get('description'))
 
-<div class="page">
+<div class="page {{ $props.get('narrow') ? 'page--narrow' : '' }}">
   @if(pageTitle || pageDescription || $slots.actions)
     <header class="page__header">
       <div>

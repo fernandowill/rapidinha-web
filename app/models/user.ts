@@ -2,8 +2,8 @@ import { UserSchema } from '#database/schema'
 import hash from '@adonisjs/core/services/hash'
 import { compose } from '@adonisjs/core/helpers'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
-import type { HasMany } from '@adonisjs/lucid/types/relations'
-import { hasMany } from '@adonisjs/lucid/orm'
+import type { HasMany, ManyToMany } from '@adonisjs/lucid/types/relations'
+import { hasMany, manyToMany } from '@adonisjs/lucid/orm'
 import Video from '#models/video'
 
 /**
@@ -14,6 +14,22 @@ import Video from '#models/video'
 export default class User extends compose(UserSchema, withAuthFinder(hash)) {
   @hasMany(() => Video)
   declare videos: HasMany<typeof Video>
+
+  @manyToMany(() => User, {
+    pivotTable: 'subscriptions',
+    pivotForeignKey: 'subscriber_id',
+    pivotRelatedForeignKey: 'channel_id',
+    pivotTimestamps: true,
+  })
+  declare subscriptions: ManyToMany<typeof User>
+
+  @manyToMany(() => User, {
+    pivotTable: 'subscriptions',
+    pivotForeignKey: 'channel_id',
+    pivotRelatedForeignKey: 'subscriber_id',
+    pivotTimestamps: true,
+  })
+  declare subscribers: ManyToMany<typeof User>
   /**
    * Get the user's initials from their full name or email.
    * Returns the first letter of first and last name if available,

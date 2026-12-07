@@ -1,4 +1,7 @@
-@link({ route: 'home', class: 'logo' })
-  @svg('lucide:zap', { width: 22, height: 22 })
-  Rapidinha
+@link({ route: 'home', class: 'logo', 'aria-label': 'Rapidinha, início' })
+  <svg class="logo__mark" viewBox="0 0 20 28" width="20" height="28" aria-hidden="true">
+    <rect width="20" height="28" rx="4" fill="currentColor" />
+    <path d="M7.5 9.2v9.6l7.4-4.8z" fill="#0e0e0f" />
+  </svg>
+  <span class="logo__text">rapidinha</span>
 @end

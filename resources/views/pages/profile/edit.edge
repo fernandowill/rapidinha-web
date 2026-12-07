@@ -1,16 +1,20 @@
 @layouts.app({ title: 'Editar perfil' })
-  @page({ title: 'Editar perfil' })
+  @page({ title: 'Editar perfil', description: 'Essas informações aparecem nos seus vídeos.', narrow: true })
     <div class="panel">
-      @form({ route: 'profile_update', enctype: 'multipart/form-data', style: 'display: flex; flex-direction: column; gap: 16px;' })
+      @form({ route: 'profile_update', enctype: 'multipart/form-data', class: 'stack' })
         @field.root({ name: 'avatar' })
-          <div x-data="{ preview: null }">
+          <div class="avatar-row" x-data="{ preview: null }">
             <label for="avatar" class="avatar-edit">
               <img class="avatar" x-bind:src="preview ?? '{{ user.avatarPath ?? '/images/avatar-padrao.png' }}'" alt="Foto de perfil">
               <span class="avatar-edit__icon">
-                @svg('lucide:pencil', { width: 16, height: 16 })
+                @svg('lucide:pencil', { width: 14, height: 14 })
               </span>
             </label>
-            @!input.control({ type: 'file', accept: 'image/*', hidden: true, 'x-on:change': 'preview = URL.createObjectURL($event.target.files[0])' })
+            <div>
+              <strong>Foto de perfil</strong>
+              <p>Clique na foto para trocar. JPG, PNG ou WEBP, até 2 MB.</p>
+            </div>
+            @!input.control({ type: 'file', accept: 'image/*', class: 'visually-hidden', 'x-on:change': 'preview = URL.createObjectURL($event.target.files[0])' })
           </div>
           @!field.error()
         @end
@@ -33,7 +37,12 @@
           @!field.error()
         @end
 
-        @!button({ text: 'Salvar alterações', type: 'submit' })
+        <div class="form-actions">
+          @link({ route: 'profile', class: 'btn btn--ghost' })
+            Cancelar
+          @end
+          @!button({ text: 'Salvar alterações', type: 'submit' })
+        </div>
       @end
     </div>
   @end

@@ -1,0 +1,26 @@
+<article
+  class="vcard"
+  x-data="{ playing: false }"
+  x-on:mouseenter="playing = true; $refs.preview.play().catch(() => {})"
+  x-on:mouseleave="playing = false; $refs.preview.pause(); $refs.preview.currentTime = 0"
+>
+  <a href="{{ route('video_show', { publicId: video.publicId }) }}" class="vcard__thumb" aria-label="{{ video.title }}">
+    <img src="{{ video.thumbnailPath }}" alt="" loading="lazy" />
+    <video class="vcard__preview" x-ref="preview" x-bind:class="{ 'is-playing': playing }" src="{{ video.videoPath }}" muted loop playsinline preload="none"></video>
+    <span class="vcard__views">
+      @svg('lucide:play', { width: 13, height: 13, fill: 'currentColor' })
+      {{ video.views }}
+    </span>
+  </a>
+  <div class="vcard__meta">
+    <a href="{{ route('video_show', { publicId: video.publicId }) }}" class="vcard__title">{{ video.title }}</a>
+    @if(video.author)
+      <a href="{{ route('channel', { username: video.author.username }) }}" class="vcard__author">
+        <img src="{{ video.author.avatarPath ?? '/images/avatar-padrao.png' }}" alt="" />
+        {{ video.author.username }}
+      </a>
+    @else
+      <span class="vcard__author">{{ video.createdAt.toFormat('dd/MM/yyyy') }}</span>
+    @end
+  </div>
+</article>

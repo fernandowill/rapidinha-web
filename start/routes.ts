@@ -32,6 +32,9 @@ router
     router.get('videos/create', [controllers.Videos, 'create']).as('videos_create')
     router.post('videos', [controllers.Videos, 'store'])
     router.delete('videos/:publicId', [controllers.Videos, 'destroy']).as('videos_destroy')
+    router.get('subscriptions', [controllers.Channels, 'feed']).as('subscriptions')
+    router.post('channels/:username/subscription', [controllers.Channels, 'subscribe']).as('subscribe')
+    router.delete('channels/:username/subscription', [controllers.Channels, 'unsubscribe']).as('unsubscribe')
 
   })
   .use(middleware.auth())
@@ -45,3 +48,4 @@ router
   .use([middleware.auth(), middleware.admin()])
 
 router.get('videos/:publicId', [controllers.Videos, 'show']).as('video_show')
+router.get('channels/:username', [controllers.Channels, 'show']).as('channel')

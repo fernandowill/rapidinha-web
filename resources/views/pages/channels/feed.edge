@@ -1,0 +1,36 @@
+@layouts.app({ title: 'Inscrições' })
+  @page({ title: 'Inscrições' })
+    @if(channels.length)
+      <div class="channel-row">
+        @each(channel in channels)
+          <a href="{{ route('channel', { username: channel.username }) }}" class="channel-row__item">
+            <span class="channel-row__ring">
+              <img src="{{ channel.avatarPath ?? '/images/avatar-padrao.png' }}" alt="" />
+            </span>
+            <span>{{ channel.username }}</span>
+          </a>
+        @end
+      </div>
+    @end
+
+    <div class="video-grid">
+      @each(video in videos)
+        @!videoCard({ video })
+      @else
+        <div class="empty-state">
+          @svg('lucide:tv-minimal-play', { width: 28, height: 28 })
+          @if(channels.length)
+            <strong>Nada novo por aqui</strong>
+            <p>Os canais que você segue ainda não publicaram vídeos.</p>
+          @else
+            <strong>Você ainda não segue nenhum canal</strong>
+            <p>Abra um vídeo e toque em "Inscrever-se" para ver os vídeos desse canal aqui.</p>
+            @link({ route: 'home', class: 'btn btn--primary' })
+              Ver vídeos
+            @end
+          @end
+        </div>
+      @end
+    </div>
+  @end
+@end

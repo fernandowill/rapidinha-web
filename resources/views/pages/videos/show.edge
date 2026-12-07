@@ -1,32 +1,55 @@
 @layouts.app({ title: video.title })
-  @page()
-    <div style="display: flex; justify-content: center; background: #000; border-radius: var(--r-lg); overflow: hidden;">
-      <video
-        src="{{ video.videoPath }}"
-        poster="{{ video.thumbnailPath }}"
-        controls
-        autoplay
-        muted
-        loop
-        playsinline
-        style="max-height: 80vh; max-width: 100%; display: block;"
-      ></video>
+  <div class="watch">
+    <div class="watch__stage">
+      @link({ route: 'home', class: 'watch__back', 'aria-label': 'Voltar para o início' })
+        @svg('lucide:arrow-left', { width: 20, height: 20 })
+      @end
+      <video class="watch__video" src="{{ video.videoPath }}" poster="{{ video.thumbnailPath }}" controls autoplay muted loop playsinline></video>
     </div>
 
-    <div class="panel" style="margin-top: 16px;">
-      <h1 class="page__title">{{ video.title }}</h1>
-      <p class="page__description">
-        {{ '@' + video.author.username }} · {{ video.createdAt.toFormat('dd/MM/yyyy') }} · {{ video.views }} visualizações
-      </p>
+    <aside class="watch__info">
+      <div class="author">
+        <a href="{{ route('channel', { username: video.author.username }) }}" class="author__link">
+          <img src="{{ video.author.avatarPath ?? '/images/avatar-padrao.png' }}" alt="" />
+          <span>
+            <strong>{{ video.author.fullName ?? video.author.username }}</strong>
+            <span>{{ '@' + video.author.username }} · {{ video.author.$extras.subscribers_count }} {{ video.author.$extras.subscribers_count == 1 ? 'inscrito' : 'inscritos' }}</span>
+          </span>
+        </a>
+        @!subscribeButton({ channel: video.author, inscrito })
+      </div>
+
+      <h1 class="watch__title">{{ video.title }}</h1>
 
       @if(video.description)
-        <p style="margin-top: 12px; white-space: pre-line;">{{ video.description }}</p>
+        <p class="watch__description">{{ video.description }}</p>
       @end
-      @if(auth.user && auth.user.id === video.userId)
-        @form({ route: 'videos_destroy', routeParams: { publicId: video.publicId }, 'x-data': '{ submitting: false }', 'x-on:submit': "if (!confirm('Remover este vídeo?')) { $event.preventDefault() } else { submitting = true }" })
-          <button type="submit" class="btn btn--secondary" x-bind:disabled="submitting">Remover vídeo</button>
+
+      <dl class="watch__stats">
+        <div>
+          <dt>Visualizações</dt>
+          <dd>{{ video.views }}</dd>
+        </div>
+        <div>
+          <dt>Publicado em</dt>
+          <dd>{{ video.createdAt.toFormat('dd/MM/yyyy') }}</dd>
+        </div>
+      </dl>
+
+      <div class="watch__actions">
+        <a href="{{ video.videoPath }}" download="{{ video.title + '.' + video.videoPath.split('.').pop() }}" class="btn btn--secondary">
+          @svg('lucide:arrow-down-to-line', { width: 17, height: 17 })
+          Baixar
+        </a>
+        @if(auth.user && auth.user.id === video.userId)
+          @form({ route: 'videos_destroy', routeParams: { publicId: video.publicId }, 'x-data': '{ submitting: false }', 'x-on:submit': "if (!confirm('Remover este vídeo?')) { $event.preventDefault() } else { submitting = true }" })
+            <button type="submit" class="btn btn--danger" x-bind:disabled="submitting">
+              @svg('lucide:trash-2', { width: 17, height: 17 })
+              Remover
+            </button>
+          @end
         @end
-      @end
-    </div>
-  @end
+      </div>
+    </aside>
+  </div>
 @end

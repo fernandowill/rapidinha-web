@@ -1,5 +1,6 @@
 @layouts.auth({ title: 'Criar conta' })
   <h1 class="auth__title">Crie sua conta</h1>
+  <p class="auth__sub">Leva menos de um minuto.</p>
   @form({
     route: 'new_account.store',
     method: 'POST',
@@ -18,7 +19,7 @@
       @!field.error()
     @end
     @field.root({ name: 'email' })
-      @!field.label({ text: 'Email' })
+      @!field.label({ text: 'E-mail' })
       @!input.control({
         type: 'email',
         autocomplete: 'email',
@@ -36,7 +37,7 @@
       @!field.error()
     @end
     @field.root({ name: 'passwordConfirmation' })
-      @!field.label({ text: 'Confirmação de Senha' })
+      @!field.label({ text: 'Confirme a senha' })
       @!input.control({
         type: 'password',
         autocomplete: 'new-password',
@@ -48,18 +49,15 @@
       text: 'Criar conta',
       type: 'submit',
       block: true,
-      style: 'margin-top: 4px;',
       'x-bind:disabled': 'submitting',
       'x-text': "submitting ? 'Criando conta…' : 'Criar conta'",
     })
   @end
 
   <p class="auth__foot">
-    
     Já tem uma conta?
-
     @link({ route: 'session.create', class: 'il' })
-      Fazer Login
+      Entrar
     @end
   </p>
 @end
