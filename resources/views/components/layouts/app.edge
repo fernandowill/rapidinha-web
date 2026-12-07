@@ -3,7 +3,6 @@
   @assign(nav = [...nav, { label: 'Inscrições', route: 'subscriptions', icon: 'lucide:tv-minimal-play' }])
   @assign(nav = [...nav, { label: 'Enviar vídeo', route: 'videos_create', icon: 'lucide:upload' }])
   @assign(nav = [...nav, { label: 'Meu canal', route: 'channel', params: { username: auth.user.username }, icon: 'lucide:square-user-round' }])
-  @assign(nav = [...nav, { label: 'Meu perfil', route: 'profile', icon: 'lucide:user' }])
 @end
 @let(adminNav = [])
 @if(auth?.user?.isAdmin)
@@ -36,7 +35,7 @@
             @svg('lucide:plus', { width: 18, height: 18, 'stroke-width': 2.5 })
             <span class="topbar__upload-text">Enviar</span>
           @end
-          @link({ route: 'profile', class: 'topbar__me', title: '@' + auth.user.username })
+          @link({ route: 'channel', routeParams: { username: auth.user.username }, class: 'topbar__me', title: 'Meu canal' })
             <img src="{{ auth.user.avatarPath ?? '/images/avatar-padrao.png' }}" alt="{{ auth.user.username }}" />
           @end
           @form({ route: 'session.destroy', method: 'POST' })

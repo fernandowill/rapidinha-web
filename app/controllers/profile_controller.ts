@@ -1,4 +1,3 @@
-import Video from '#models/video'
 import type { HttpContext } from '@adonisjs/core/http'
 import { updateProfileValidator } from '#validators/user'
 import app from '@adonisjs/core/services/app'
@@ -6,15 +5,8 @@ import string from '@adonisjs/core/helpers/string'
 
 
 export default class ProfileController {
-    async show({auth, view, request }: HttpContext){
-        const q = request.input('q')
-        const query = Video.query().where('user_id', auth.user!.id).orderBy('created_at', 'desc')
-
-        if (q){
-            query.whereLike('title', '%' + q + '%')
-        }
-        const videos = await query
-        return view.render('pages/profile/profile', {user: auth.user, videos, q});
+    async show({ auth, response }: HttpContext){
+        return response.redirect().toRoute('channel', { username: auth.user!.username })
     }
     async edit({auth, view}: HttpContext){
         return view.render('pages/profile/edit', {user: auth.user})

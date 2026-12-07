@@ -19,6 +19,8 @@ export type ScannedRoutes = {
     'subscriptions': { paramsTuple?: []; params?: {} }
     'subscribe': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
     'unsubscribe': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
+    'comments_store': { paramsTuple: [ParamValue]; params: {'publicId': ParamValue} }
+    'comments_destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin_users': { paramsTuple?: []; params?: {} }
     'admin_videos': { paramsTuple?: []; params?: {} }
     'admin_videos_destroy': { paramsTuple: [ParamValue]; params: {'publicId': ParamValue} }
@@ -57,6 +59,7 @@ export type ScannedRoutes = {
     'session.destroy': { paramsTuple?: []; params?: {} }
     'videos.store': { paramsTuple?: []; params?: {} }
     'subscribe': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
+    'comments_store': { paramsTuple: [ParamValue]; params: {'publicId': ParamValue} }
   }
   PUT: {
     'profile_update': { paramsTuple?: []; params?: {} }
@@ -64,6 +67,7 @@ export type ScannedRoutes = {
   DELETE: {
     'videos_destroy': { paramsTuple: [ParamValue]; params: {'publicId': ParamValue} }
     'unsubscribe': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
+    'comments_destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin_videos_destroy': { paramsTuple: [ParamValue]; params: {'publicId': ParamValue} }
   }
 }

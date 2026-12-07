@@ -68,7 +68,7 @@ export default class VideosController {
         }
     }
     async show({params, view, session, auth}: HttpContext){
-        const video = await Video.query().where('public_id', params.publicId).preload('author', (author) => author.withCount('subscribers')).firstOrFail();
+        const video = await Video.query().where('public_id', params.publicId).preload('author', (author) => author.withCount('subscribers')).preload('comments', (comments) => comments.preload('author').orderBy('created_at', 'desc')).firstOrFail();
         let inscrito = false
         if (auth.user) {
             inscrito = !!(await auth.user.related('subscriptions').query().where('users.id', video.userId).first())

@@ -35,6 +35,8 @@ router
     router.get('subscriptions', [controllers.Channels, 'feed']).as('subscriptions')
     router.post('channels/:username/subscription', [controllers.Channels, 'subscribe']).as('subscribe')
     router.delete('channels/:username/subscription', [controllers.Channels, 'unsubscribe']).as('unsubscribe')
+    router.post('videos/:publicId/comments', [controllers.Comments, 'store']).as('comments_store')
+    router.delete('comments/:id', [controllers.Comments, 'destroy']).as('comments_destroy')
 
   })
   .use(middleware.auth())

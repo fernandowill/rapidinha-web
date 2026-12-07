@@ -11,4 +11,5 @@ export const controllers = {
   Users: () => import('#controllers/users_controller'),
   Videos: () => import('#controllers/videos_controller'),
   Channels: () => import('#controllers/channels_controller'),
+  Comments: () => import('#controllers/comments_controller'),
 }

@@ -38,7 +38,7 @@
         @end
 
         <div class="form-actions">
-          @link({ route: 'profile', class: 'btn btn--ghost' })
+          @link({ route: 'channel', routeParams: { username: user.username }, class: 'btn btn--ghost' })
             Cancelar
           @end
           @!button({ text: 'Salvar alterações', type: 'submit' })

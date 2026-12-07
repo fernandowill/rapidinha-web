@@ -42,5 +42,7 @@ vine.messagesProvider = new SimpleMessagesProvider(
     password: 'senha',
     passwordConfirmation: 'confirmação de senha',
     title: 'título',
+    body: 'comentário',
+    login: 'e-mail ou usuário',
   }
 )

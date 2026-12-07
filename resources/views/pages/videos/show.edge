@@ -50,6 +50,74 @@
           @end
         @end
       </div>
+
+      <section class="comments" id="comentarios">
+        <h2 class="comments__title">
+          {{ video.comments.length }} {{ video.comments.length === 1 ? 'comentário' : 'comentários' }}
+        </h2>
+
+        @if(auth.user)
+          @form({
+            route: 'comments_store',
+            routeParams: { publicId: video.publicId },
+            class: 'comment-form',
+            'x-data': '{ filled: false, submitting: false }',
+            'x-init': "filled = $el.querySelector('textarea').value.trim() !== ''",
+            'x-on:submit': 'submitting = true',
+          })
+            <img class="comment-form__avatar" src="{{ auth.user.avatarPath ?? '/images/avatar-padrao.png' }}" alt="" />
+            @field.root({ name: 'body' })
+              @!textarea.control({
+                placeholder: 'Adicione um comentário...',
+                rows: 1,
+                maxlength: 500,
+                'aria-label': 'Comentário',
+                'x-on:input': "filled = $el.value.trim() !== ''; $el.style.height = 'auto'; $el.style.height = $el.scrollHeight + 'px'",
+              })
+              @!field.error()
+              <div class="comment-form__actions" x-show="filled" x-cloak>
+                <button type="submit" class="btn btn--primary btn--sm" x-bind:disabled="submitting">Comentar</button>
+              </div>
+            @end
+          @end
+        @else
+          <p class="comments__guest">
+            @link({ route: 'session.create', class: 'il' })
+              Entre
+            @end
+            para comentar.
+          </p>
+        @end
+
+        <ul class="comments__list">
+          @each(comment in video.comments)
+            <li class="comment">
+              <a href="{{ route('channel', { username: comment.author.username }) }}" class="comment__avatar">
+                <img src="{{ comment.author.avatarPath ?? '/images/avatar-padrao.png' }}" alt="{{ comment.author.username }}" />
+              </a>
+              <div class="comment__body">
+                <p class="comment__head">
+                  <a href="{{ route('channel', { username: comment.author.username }) }}" class="comment__author">{{ '@' + comment.author.username }}</a>
+                  @if(comment.userId === video.userId)
+                    <span class="comment__badge">Autor</span>
+                  @end
+                  <span class="comment__time">{{ comment.createdAt.diffNow('seconds').seconds > -60 ? 'agora' : comment.createdAt.setLocale('pt-BR').toRelative() }}</span>
+                </p>
+                <p class="comment__text">{{ comment.body }}</p>
+              </div>
+              @if(auth.user && (auth.user.id === comment.userId || auth.user.id === video.userId || auth.user.isAdmin))
+                @form({ route: 'comments_destroy', routeParams: { id: comment.id }, 'x-on:submit': "if (!confirm('Apagar este comentário?')) $event.preventDefault()" })
+                  <button type="submit" class="iconbtn comment__delete" title="Apagar comentário" aria-label="Apagar comentário">
+                    @svg('lucide:trash-2', { width: 16, height: 16 })
+                  </button>
+                @end
+              @end
+            </li>
+          @else
+            <li class="comments__empty">Ninguém comentou ainda. Seja o primeiro.</li>
+          @end
+        </ul>
+      </section>
     </aside>
   </div>
 @end
