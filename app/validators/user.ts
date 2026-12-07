@@ -16,6 +16,12 @@ export const signupValidator = vine.create({
   password: password(),
   passwordConfirmation: password().sameAs('password'),
 })
+export const updateProfileValidator = vine.withMetaData<{ userId: number }>().create({
+  fullName: vine.string().nullable(),
+  username: vine.string().minLength(3).maxLength(30).regex(/^[a-zA-Z0-9._]+$/).unique({table: 'users', column: 'username',filter: (db, _value, field) => { db.whereNot('id', field.meta.userId) }}),
+  email: email().unique({ table: 'users', column: 'email',filter: (db, _value, field) => { db.whereNot('id', field.meta.userId) } }),
+  avatar: vine.file({ size: '2mb', extnames: ['jpg', 'jpeg', 'png', 'webp'] }).optional()
+})
 
 /**
  * Validator to use before validating user credentials

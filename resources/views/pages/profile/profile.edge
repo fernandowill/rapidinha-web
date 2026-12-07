@@ -1,9 +1,21 @@
-@layouts.app({ title: 'Vídeos' })
-  @page({
-    title: q ? `Resultados para "${q}"` : 'Vídeos',
-    description: q ? `${videos.length} vídeo(s) encontrado(s)` : 'Seus videos postados',
-  })
-    @form({ action: '/videos/created', method: 'GET', class: 'video-search' })
+@layouts.app({ title: 'Meu perfil' })
+  @page()
+    <div class="panel">
+      <div style="display: flex; align-items: center; gap: 20px;">
+        @!avatar({ src: user.avatarPath ?? '/images/avatar-padrao.png', alt: user.username, class: 'avatar' })
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <h1 class="page__title">{{ user.fullName ?? user.username }}</h1>
+          <p class="page__description">{{ '@' + user.username }}</p>
+          <p class="page__description">{{ user.email }}</p>
+          <p class="page__description">Membro desde {{ user.createdAt.toFormat('dd/MM/yyyy') }}</p>
+        </div>
+        @link({ route: 'profile_edit', class: 'btn btn--secondary', style: 'margin-left: auto;' })
+          Editar perfil
+        @end
+      </div>
+    </div>
+    <h2 class="page__title" style="margin: 32px 0 16px;">{{ q ? 'Resultados para "' + q + '"' : 'Meus vídeos' }}</h2>
+    @form({ action: '/profile', method: 'GET', class: 'video-search' })
       @field.root({ name: 'q' })
         @!input.control({ type: 'search', placeholder: 'Buscar por título…', value: q })
       @end
@@ -51,4 +63,5 @@
     .video-card__title { font-weight: 560; margin-top: 6px; line-height: 1.3; }
     .video-card__author { font-size: 13px; color: var(--muted); }
   </style>
+  @end
 @end

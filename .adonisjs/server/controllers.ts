@@ -5,7 +5,9 @@
 
 export const controllers = {
   AdminVideos: () => import('#controllers/admin_videos_controller'),
+  EditProfiles: () => import('#controllers/edit_profiles_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
+  Profile: () => import('#controllers/profile_controller'),
   Session: () => import('#controllers/session_controller'),
   Users: () => import('#controllers/users_controller'),
   Videos: () => import('#controllers/videos_controller'),

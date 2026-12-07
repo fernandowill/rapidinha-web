@@ -4,7 +4,7 @@
 --}}
 @let(nav = [{ label: 'Vídeos', route: 'home', icon: 'lucide:house' }])
 @if(auth?.user)
-  @assign(nav = [...nav, { label: 'Meus vídeos', route: 'videos_created', icon: 'lucide:film' }])
+  @assign(nav = [...nav, { label: 'Perfil', route: 'profile', icon: 'lucide:user' }])
 @end
 @if(auth?.user)
   @assign(nav = [...nav, { label: 'Enviar vídeo', route: 'videos_create', icon: 'lucide:upload' }])

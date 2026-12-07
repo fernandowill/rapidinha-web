@@ -10,8 +10,10 @@ export type ScannedRoutes = {
     'session.create': { paramsTuple?: []; params?: {} }
     'session.store': { paramsTuple?: []; params?: {} }
     'session.destroy': { paramsTuple?: []; params?: {} }
+    'profile': { paramsTuple?: []; params?: {} }
+    'profile_edit': { paramsTuple?: []; params?: {} }
+    'profile_update': { paramsTuple?: []; params?: {} }
     'videos_create': { paramsTuple?: []; params?: {} }
-    'videos_created': { paramsTuple?: []; params?: {} }
     'videos.store': { paramsTuple?: []; params?: {} }
     'videos_destroy': { paramsTuple: [ParamValue]; params: {'publicId': ParamValue} }
     'admin_users': { paramsTuple?: []; params?: {} }
@@ -23,8 +25,9 @@ export type ScannedRoutes = {
     'home': { paramsTuple?: []; params?: {} }
     'new_account.create': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
+    'profile': { paramsTuple?: []; params?: {} }
+    'profile_edit': { paramsTuple?: []; params?: {} }
     'videos_create': { paramsTuple?: []; params?: {} }
-    'videos_created': { paramsTuple?: []; params?: {} }
     'admin_users': { paramsTuple?: []; params?: {} }
     'admin_videos': { paramsTuple?: []; params?: {} }
     'video_show': { paramsTuple: [ParamValue]; params: {'publicId': ParamValue} }
@@ -33,8 +36,9 @@ export type ScannedRoutes = {
     'home': { paramsTuple?: []; params?: {} }
     'new_account.create': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
+    'profile': { paramsTuple?: []; params?: {} }
+    'profile_edit': { paramsTuple?: []; params?: {} }
     'videos_create': { paramsTuple?: []; params?: {} }
-    'videos_created': { paramsTuple?: []; params?: {} }
     'admin_users': { paramsTuple?: []; params?: {} }
     'admin_videos': { paramsTuple?: []; params?: {} }
     'video_show': { paramsTuple: [ParamValue]; params: {'publicId': ParamValue} }
@@ -44,6 +48,9 @@ export type ScannedRoutes = {
     'session.store': { paramsTuple?: []; params?: {} }
     'session.destroy': { paramsTuple?: []; params?: {} }
     'videos.store': { paramsTuple?: []; params?: {} }
+  }
+  PUT: {
+    'profile_update': { paramsTuple?: []; params?: {} }
   }
   DELETE: {
     'videos_destroy': { paramsTuple: [ParamValue]; params: {'publicId': ParamValue} }

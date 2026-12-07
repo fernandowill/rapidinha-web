@@ -761,6 +761,33 @@ input {
   color: var(--muted);
 }
 
+.avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+.avatar-edit {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+.avatar-edit:hover .avatar {
+  filter: brightness(0.85);
+}
+.avatar-edit__icon {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--card);
+}
 .logo {
   display: flex;
   align-items: center;

@@ -35,22 +35,12 @@ export default class VideosController {
         const videos = await query
         return view.render('pages/videos/index', {videos, q})
     }
-    async created({auth, view, request }: HttpContext) {
-        const q = request.input('q')
-        const query = Video.query().where('user_id', auth.user!.id).orderBy('created_at', 'desc')
-
-        if (q){
-            query.whereLike('title', '%' + q + '%')
-        }
-        const videos = await query
-        return view.render('pages/videos/created', {videos, q})
-    }
     async destroy({params ,auth, response, session}: HttpContext){
         const video = await Video.query().where('public_id', params.publicId).where('user_id', auth.user!.id).firstOrFail();
         await unlink(app.publicPath(video.videoPath))
         await unlink(app.publicPath(video.thumbnailPath))
         await video.delete()
         session.flash('success', 'Vídeo removido')
-        return response.redirect().toRoute('videos_created')
+        return response.redirect().toRoute('profile')
     }
 }

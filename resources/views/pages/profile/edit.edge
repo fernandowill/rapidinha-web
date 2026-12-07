@@ -1,0 +1,40 @@
+@layouts.app({ title: 'Editar perfil' })
+  @page({ title: 'Editar perfil' })
+    <div class="panel">
+      @form({ route: 'profile_update', enctype: 'multipart/form-data', style: 'display: flex; flex-direction: column; gap: 16px;' })
+        @field.root({ name: 'avatar' })
+          <div x-data="{ preview: null }">
+            <label for="avatar" class="avatar-edit">
+              <img class="avatar" x-bind:src="preview ?? '{{ user.avatarPath ?? '/images/avatar-padrao.png' }}'" alt="Foto de perfil">
+              <span class="avatar-edit__icon">
+                @svg('lucide:pencil', { width: 16, height: 16 })
+              </span>
+            </label>
+            @!input.control({ type: 'file', accept: 'image/*', hidden: true, 'x-on:change': 'preview = URL.createObjectURL($event.target.files[0])' })
+          </div>
+          @!field.error()
+        @end
+
+        @field.root({ name: 'fullName' })
+          @!field.label({ text: 'Nome completo' })
+          @!input.control({ autocomplete: 'name', placeholder: 'Fulaninho de tal', value: user.fullName })
+          @!field.error()
+        @end
+
+        @field.root({ name: 'username' })
+          @!field.label({ text: 'Nome de usuário' })
+          @!input.control({ autocomplete: 'username', placeholder: 'Joe_Goldberg', value: user.username })
+          @!field.error()
+        @end
+
+        @field.root({ name: 'email' })
+          @!field.label({ text: 'E-mail' })
+          @!input.control({ type: 'email', autocomplete: 'email', placeholder: 'email@exemplo.com', value: user.email })
+          @!field.error()
+        @end
+
+        @!button({ text: 'Salvar alterações', type: 'submit' })
+      @end
+    </div>
+  @end
+@end

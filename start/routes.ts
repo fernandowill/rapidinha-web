@@ -26,8 +26,10 @@ router
 router
   .group(() => {
     router.post('logout', [controllers.Session, 'destroy'])
+    router.get('profile', [controllers.Profile, 'show']).as('profile')
+    router.get('profile/edit', [controllers.Profile, 'edit']).as('profile_edit')
+    router.put('profile', [controllers.Profile, 'update']).as('profile_update')
     router.get('videos/create', [controllers.Videos, 'create']).as('videos_create')
-    router.get('videos/created', [controllers.Videos, 'created']).as('videos_created')
     router.post('videos', [controllers.Videos, 'store'])
     router.delete('videos/:publicId', [controllers.Videos, 'destroy']).as('videos_destroy')
 
