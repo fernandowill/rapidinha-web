@@ -4,7 +4,7 @@
   "Settings" link stays active on "/settings/security". Pass `exact: true`
   to only match the route itself.
 --}}
-@let(linkHref = urlFor($props.get('route')))
+@let(linkHref = urlFor($props.get('route'), $props.get('routeParams')))
 @let(currentPath = request.url())
 @let(isActive = $props.get('exact')
   ? currentPath === linkHref
@@ -12,7 +12,7 @@
 
 <a {{
   $props
-    .except(['route', 'exact'])
+    .except(['route', 'routeParams', 'exact'])
     .merge({ href: linkHref, 'aria-current': isActive ? 'page' : false })
     .toAttrs()
 }}>

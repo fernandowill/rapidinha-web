@@ -2,6 +2,7 @@
 @if(auth?.user)
   @assign(nav = [...nav, { label: 'Inscrições', route: 'subscriptions', icon: 'lucide:tv-minimal-play' }])
   @assign(nav = [...nav, { label: 'Enviar vídeo', route: 'videos_create', icon: 'lucide:upload' }])
+  @assign(nav = [...nav, { label: 'Meu canal', route: 'channel', params: { username: auth.user.username }, icon: 'lucide:square-user-round' }])
   @assign(nav = [...nav, { label: 'Meu perfil', route: 'profile', icon: 'lucide:user' }])
 @end
 @let(adminNav = [])
@@ -57,7 +58,7 @@
     <div class="shell">
       <nav class="sidenav {{ auth?.user ? '' : 'sidenav--guest' }}">
         @each(item in nav)
-          @navLink({ route: item.route, class: 'sidenav__item', exact: item.route === 'home' })
+          @navLink({ route: item.route, routeParams: item.params, class: 'sidenav__item', exact: item.route === 'home' })
             @svg(item.icon, { width: 20, height: 20 })
             <span class="sidenav__text">{{ item.label }}</span>
           @end
