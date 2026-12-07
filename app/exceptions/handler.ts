@@ -35,7 +35,7 @@ export default class HttpExceptionHandler extends ExceptionHandler {
    */
   async handle(error: any, ctx: HttpContext) {
     if (error.code === 'E_INVALID_CREDENTIALS') {
-      error.message = 'E-mail ou senha incorretos.'
+      error.message = 'Usuário, e-mail ou senha incorretos.'
     }
     if (error.code === 'E_UNAUTHORIZED_ACCESS') {
       error.message = 'Faça login para acessar essa página.'

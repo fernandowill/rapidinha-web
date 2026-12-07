@@ -11,7 +11,7 @@ import Video from '#models/video'
  * It extends UserSchema and includes authentication capabilities
  * through the withAuthFinder mixin.
  */
-export default class User extends compose(UserSchema, withAuthFinder(hash)) {
+export default class User extends compose(UserSchema, withAuthFinder(hash, { uids: ['email', 'username'] })) {
   @hasMany(() => Video)
   declare videos: HasMany<typeof Video>
 

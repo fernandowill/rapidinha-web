@@ -8,12 +8,13 @@
     'x-data': '{ submitting: false }',
     'x-on:submit': 'submitting = true',
   })
-    @field.root({ name: 'email' })
-      @!field.label({ text: 'E-mail' })
+    @field.root({ name: 'login' })
+      @!field.label({ text: 'E-mail ou nome de usuário' })
       @!input.control({
-        type: 'email',
         autocomplete: 'username',
-        placeholder: 'voce@exemplo.com',
+        autocapitalize: 'none',
+        spellcheck: 'false',
+        placeholder: 'voce@exemplo.com ou seu_usuario',
       })
       @!field.error()
     @end

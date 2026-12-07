@@ -28,6 +28,6 @@ export const updateProfileValidator = vine.withMetaData<{ userId: number }>().cr
  * during login
  */
 export const loginValidator = vine.create({
-  email: email(),
+  login: vine.string().trim().maxLength(254),
   password: vine.string(),
 })
