@@ -44,4 +44,4 @@ jobs:
           printf '%s %s\n' "$SSH_HOST" "$HOST_KEY" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/id_ed25519
           ssh-keygen -l -f ~/.ssh/id_ed25519
-          ssh -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" 'bash /var/www/rapidinha/deploy.sh'
+          ssh -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" 'cd /var/www/rapidinha && git checkout -- .adonisjs && bash deploy.sh'
